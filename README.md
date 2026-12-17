@@ -1,87 +1,74 @@
-### Practica de Ingeniería del Conocimiento y Sistemas Distribuidos Inteligentes
+### Multi-Agent E-Commerce System
 
-Proyecto de la practica de Ingeniería del Conocimiento y Sistemas Distribuidos Inteligentes, basado en un sistema multiagente de
-comercio electronico.
+**English** | [Español](README.es.md)
 
-**English description:**
+Course project for *Knowledge Engineering and Intelligent Distributed Systems* (ECSDI) at FIB-UPC (Barcelona): an educational multi-agent e-commerce prototype in Python. Agents handle catalog search, order orchestration, logistics, payments, returns and customer feedback. They coordinate over HTTP using FIPA-ACL messages and a shared OWL/RDF ontology.
 
-This repository contains an educational multi-agent e-commerce prototype. It models catalog search, order orchestration, logistics coordination, payment processing, returns management, and customer feedback using RDF/OWL and FIPA-ACL over HTTP.
+**Tech:** Python, Flask, RDFLib, OWL/RDF (Turtle), FIPA-ACL over HTTP, unit tests with `unittest`. Agent names and code identifiers are in Spanish.
 
-## Estructura del proyecto
+## Project structure
 
-- `ontology/`: ontologia OWL/RDF del dominio de comercio electronico.
-  - `comercio_electronico.ttl`: ontologia principal en Turtle.
-  - `catalog-v001.xml`: catalogo XML auxiliar para herramientas OWL.
-- `doc/`: documentacion generada como anexo.
-  - `Documentación práctica ECSDI.pdf`: documentacion de la practica.
-  - `ontology/comercio_electronico.html`: documentacion automatica de la ontologia generada con PyLODE.
-  - `ontology/comercio_electronico.docx`: version Word de la documentacion automatica.
-  - `pdtool/defaultreport_2026-06-05/`: reporte HTML y diagramas generados desde PDT.
-- `src/`: implementacion Python del prototipo multiagente.
-  - `develop.sh`: arranque del stack completo en local (recomendado).
-  - `distributed.sh`: arranque de un solo agente para despliegue distribuido.
-  - `JUEGOS-PRUEBA.md`: juegos de prueba reproducibles para la interfaz web.
-  - `requirements.txt`: dependencias Python de la implementacion.
-  - `agents/`: agentes ejecutables del sistema.
-  - `utilities/`: utilidades compartidas para RDF, FIPA-ACL, HTTP, catalogo y runtime.
-  - `tests/`: tests unitarios del sistema.
-- `pdtool/`: modelo PDT y reportes generados para la parte de diseno.
-- `README.md`: resumen general del repositorio y guia de ejecucion.
+- `ontology/`: OWL/RDF ontology of the e-commerce domain.
+  - `comercio_electronico.ttl`: main ontology in Turtle.
+  - `catalog-v001.xml`: auxiliary XML catalog for OWL tools.
+- `doc/`: documentation generated as an annex.
+  - `Documentación práctica ECSDI.pdf`: project report (in Spanish).
+  - `ontology/comercio_electronico.html`: ontology documentation generated automatically with PyLODE.
+  - `ontology/comercio_electronico.docx`: Word version of the automatic documentation.
+  - `pdtool/defaultreport_2026-06-05/`: HTML report and diagrams generated from PDT.
+- `src/`: Python implementation of the multi-agent prototype.
+  - `develop.sh`: starts the full stack locally (recommended).
+  - `distributed.sh`: starts a single agent for distributed deployment.
+  - `JUEGOS-PRUEBA.md`: reproducible test scenarios for the web interface.
+  - `requirements.txt`: Python dependencies.
+  - `agents/`: the system's executable agents.
+  - `utilities/`: shared utilities for RDF, FIPA-ACL, HTTP, the catalog and the runtime.
+  - `tests/`: unit tests.
+- `pdtool/`: PDT model and generated reports for the design phase.
+- `README.md`: general overview of the repository and how to run it.
 
-## Implementacion
+## Implementation
 
-La implementacion de `src/` usa Flask para exponer endpoints HTTP y RDFLib
-para construir y procesar grafos RDF. Los mensajes de negocio se envian como
-grafos RDF con una envoltura FIPA-ACL minima. Los agentes se descubren entre si
-mediante un directorio FIPA (`agents.directorio`).
+The implementation in `src/` uses Flask to expose HTTP endpoints and RDFLib to build and process RDF graphs. Business messages are sent as RDF graphs wrapped in a minimal FIPA-ACL envelope. Agents discover each other through a FIPA directory service (`agents.directorio`).
 
-Agentes del diseno PDT:
+Agents from the PDT design:
 
-- `agents.agente_catalogo`: busqueda de productos en el catalogo RDF en memoria.
-- `agents.agente_comerciante`: recibe pedidos, genera factura, coordina logistica
-  multi-centro, cobro, feedback y vendedores externos; agrupa lineas en lotes.
-- `agents.agente_logistico`: reserva stock, crea lotes de envio y negocia
-  transporte (Contract Net) con varios transportistas registrados.
-- `agents.agente_financiero`: cobra pedidos y coordina reembolsos via el
-  proveedor de pagos.
-- `agents.agente_feedback`: registra compras pendientes de valoracion, opiniones
-  y recomendaciones basicas.
-- `agents.agente_devolucion`: valida devoluciones, coordina recogida y
-  solicita reembolso al agente financiero.
+- `agents.agente_catalogo` (catalog agent): searches products in the in-memory RDF catalog.
+- `agents.agente_comerciante` (merchant agent): receives orders, generates the invoice, and coordinates multi-centre logistics, payment, feedback and external sellers; groups order lines into batches.
+- `agents.agente_logistico` (logistics agent): reserves stock, creates shipping batches and negotiates transport (Contract Net) with several registered carriers.
+- `agents.agente_financiero` (finance agent): charges orders and coordinates refunds through the payment provider.
+- `agents.agente_feedback` (feedback agent): records purchases pending review, collects ratings and makes basic recommendations.
+- `agents.agente_devolucion` (returns agent): validates returns, coordinates pickup and requests the refund from the finance agent.
 
-Componentes auxiliares:
+Supporting components:
 
-- `agents.directorio`: registro y descubrimiento de agentes.
-- `agents.transportista`: transportista interno; responde ofertas de transporte.
-- `agents.transportista_externo`: transportista de terceros (codigo ajeno al nucleo).
-- `agents.proveedor_pagos`: pasarela de pagos externa simulada.
-- `agents.vendedor_externo`: anuncia productos externos y recibe avisos de envio.
-- `agents.asistente`: interfaz web/API del asistente virtual.
+- `agents.directorio`: agent registration and discovery.
+- `agents.transportista`: internal carrier; answers transport offers.
+- `agents.transportista_externo`: third-party carrier (code outside the core system).
+- `agents.proveedor_pagos`: simulated external payment gateway.
+- `agents.vendedor_externo`: external seller; announces products and receives shipping notices.
+- `agents.asistente`: web interface and API of the virtual assistant.
 
-Extensiones implementadas:
+Implemented extensions:
 
-- **Multi-CL**: dos centros logisticos (BCN y MAD); el comerciante contacta
-  centros en orden de proximidad y cada uno sirve las lineas que puede cubrir.
-- **Varios transportistas**: Express y Eco compiten en Contract Net; el centro
-  logistico elige la mejor oferta.
-- **Lotes**: el comerciante agrupa lineas antes de avisar a los centros
-  logisticos (ventana de debounce configurable).
-- **Despliegue distribuido**: cada agente puede ejecutarse en una maquina
-  distinta anunciandose con `--open --hostaddr <ip>`.
+- **Multiple logistics centres**: two centres (Barcelona and Madrid). The merchant contacts them in order of proximity, and each one serves the lines it can cover.
+- **Several carriers**: Express and Eco compete through Contract Net; the logistics centre picks the best offer.
+- **Batches**: the merchant groups order lines before notifying the logistics centres (configurable debounce window).
+- **Distributed deployment**: each agent can run on a different machine by announcing itself with `--open --hostaddr <ip>`.
 
-Flujo principal de la demo:
+Main demo flow:
 
-1. El asistente (interfaz web) solicita una busqueda a `AgenteCatalogo`.
-2. El catalogo devuelve productos que cumplen las restricciones RDF.
-3. El asistente envia un pedido a `AgenteComerciante`.
-4. La tienda genera factura y delega la logistica a uno o varios centros.
-5. Cada centro reserva stock, agrupa lotes y negocia transporte.
-6. La tienda notifica el cobro al agente financiero y la compra al feedback.
-7. El usuario puede valorar, solicitar devolucion o recibir recomendaciones.
+1. The assistant (web interface) sends a search request to `AgenteCatalogo`.
+2. The catalog returns the products that meet the RDF constraints.
+3. The assistant sends an order to `AgenteComerciante`.
+4. The shop generates the invoice and delegates logistics to one or more centres.
+5. Each centre reserves stock, groups batches and negotiates transport.
+6. The shop notifies the finance agent of the payment and the feedback agent of the purchase.
+7. The user can rate the purchase, request a return or receive recommendations.
 
-## Requisitos
+## Requirements
 
-Desde la raiz del repositorio:
+From the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -89,100 +76,91 @@ source .venv/bin/activate
 pip install -r src/requirements.txt
 ```
 
-Dependencias principales:
+Main dependencies:
 
-- `Flask`: servidores HTTP de los agentes.
-- `requests`: llamadas HTTP entre agentes.
-- `rdflib`: construccion, lectura y serializacion de grafos RDF.
+- `Flask`: HTTP servers for the agents.
+- `requests`: HTTP calls between agents.
+- `rdflib`: building, reading and serializing RDF graphs.
 
-## Ejecucion local (recomendada)
+## Running locally (recommended)
 
-La forma mas sencilla de levantar el sistema completo:
+The easiest way to start the whole system:
 
 ```bash
 cd src
 bash develop.sh
 ```
 
-El script arranca todos los agentes con el directorio y registra:
+The script starts all agents with the directory and registers:
 
-- Directorio (9000)
-- Transportista Express (9003) y Eco (9011)
-- Centros logisticos BCN (9002) y MAD (9012)
-- Proveedor de pagos (9004), financiero (9005), feedback (9007)
-- Comerciante (9001), catalogo (9006), vendedor externo (9008)
-- Devolucion (9009) y asistente (9010)
+- Directory (9000)
+- Express carrier (9003) and Eco carrier (9011)
+- Logistics centres Barcelona (9002) and Madrid (9012)
+- Payment provider (9004), finance (9005), feedback (9007)
+- Merchant (9001), catalog (9006), external seller (9008)
+- Returns (9009) and assistant (9010)
 
-Interfaz web del asistente: `http://127.0.0.1:9010/iface`
+Assistant web interface: `http://127.0.0.1:9010/iface`
 
-Guion de juegos de prueba (JP-01…JP-19): [`src/JUEGOS-PRUEBA.md`](src/JUEGOS-PRUEBA.md)
+Test scenarios (JP-01…JP-19): [`src/JUEGOS-PRUEBA.md`](src/JUEGOS-PRUEBA.md)
 
-Estado del directorio: `http://127.0.0.1:9000/info`
+Directory status: `http://127.0.0.1:9000/info`
 
-Estado de opiniones pendientes (feedback): `http://127.0.0.1:9007/status`
+Pending reviews (feedback): `http://127.0.0.1:9007/status`
 
-Para lanzar el stack con IP de red (p. ej. detras de NAT):
+To start the stack with a network IP (e.g. behind NAT):
 
 ```bash
 DIR_HOST=10.0.0.10 HOSTADDR=10.0.0.10 bash src/develop.sh
 ```
 
-## Ejecucion distribuida
+## Distributed execution
 
-Para ejecutar los agentes en varios ordenadores, todos deben estar en la misma
-red y poder acceder al ordenador del directorio. La ejecucion completa consiste
-en abrir una terminal por agente y arrancarlos en el orden indicado. En local se
-puede probar igual usando `127.0.0.1` como IP de todos los agentes.
+To run the agents on several computers, all of them must be on the same network and able to reach the computer running the directory. A full run means opening one terminal per agent and starting them in the order below. You can test the same setup locally by using `127.0.0.1` as the IP of every agent.
 
-La regla basica de IPs es:
+The basic IP rule:
 
-- `DIR_HOST`: IP del ordenador donde corre `DirectoryService`.
-- `HOSTADDR`: IP del ordenador donde se esta arrancando ese agente.
-- `PROVEEDOR_HOSTADDR`: IP del proveedor de pagos, solo si `AgenteFinanciero`
-  esta en otra maquina.
+- `DIR_HOST`: IP of the computer running `DirectoryService`.
+- `HOSTADDR`: IP of the computer where that agent is being started.
+- `PROVEEDOR_HOSTADDR`: IP of the payment provider, only if `AgenteFinanciero` runs on another machine.
 
-En Linux se puede ver la IP de cada maquina con:
+On Linux you can see each machine's IP with:
 
 ```bash
 hostname -I
 ```
 
-Desde la raiz del repositorio (`practica-ecsdi`), usar `bash src/distributed.sh`
-para evitar problemas de permisos de ejecucion. Los agentes que necesitan una
-URL fija de otro agente que aun no ha arrancado se lanzan directamente con
-`python -m`.
+From the repository root, use `bash src/distributed.sh` to avoid execution-permission problems. Agents that need a fixed URL of another agent that has not started yet are launched directly with `python -m`.
 
-Ejemplo suponiendo:
+Example setup:
 
-- Directorio, PC1: `10.0.0.1`
-- Transportistas, PC2/PC3/PC4: `10.0.0.2`, `10.0.0.3`, `10.0.0.4`
-- Centros logisticos, PC5/PC6: `10.0.0.5`, `10.0.0.6`
-- Proveedor de pagos, PC7: `10.0.0.7`
-- Financiero, PC8: `10.0.0.8`
+- Directory, PC1: `10.0.0.1`
+- Carriers, PC2/PC3/PC4: `10.0.0.2`, `10.0.0.3`, `10.0.0.4`
+- Logistics centres, PC5/PC6: `10.0.0.5`, `10.0.0.6`
+- Payment provider, PC7: `10.0.0.7`
+- Finance, PC8: `10.0.0.8`
 - Feedback, PC9: `10.0.0.9`
-- Comerciante, PC10: `10.0.0.10`
-- Catalogo, PC11: `10.0.0.11`
-- Vendedor externo, PC12: `10.0.0.12`
-- Devolucion, PC13: `10.0.0.13`
-- Asistente/UI, PC14: `10.0.0.14`
+- Merchant, PC10: `10.0.0.10`
+- Catalog, PC11: `10.0.0.11`
+- External seller, PC12: `10.0.0.12`
+- Returns, PC13: `10.0.0.13`
+- Assistant/UI, PC14: `10.0.0.14`
 
-En cada terminal:
+In each terminal:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Orden recomendado de arranque. El orden evita que agentes como `catalogo`,
-`comerciante` o `asistente` caigan a URLs locales `127.0.0.1` al no encontrar
-sus dependencias en el directorio:
+Recommended start order. It prevents agents such as `catalogo`, `comerciante` or `asistente` from falling back to local `127.0.0.1` URLs when they cannot find their dependencies in the directory:
 
-Terminal 1 - Directorio (PC1):
+Terminal 1 - Directory (PC1):
 
 ```bash
 HOSTADDR=10.0.0.1 bash src/distributed.sh directorio 9000
 ```
 
-Terminal 2 - Transportistas (PC2, PC3 y opcional PC4):
+Terminal 2 - Carriers (PC2, PC3 and optionally PC4):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.2 bash src/distributed.sh transportista_express 9003
@@ -190,26 +168,26 @@ DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.3 bash src/distributed.sh transportista_eco 90
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.4 bash src/distributed.sh transportista_externo 9014
 ```
 
-Terminal 3 - Centros logisticos (PC5 y PC6):
+Terminal 3 - Logistics centres (PC5 and PC6):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.5 bash src/distributed.sh cl_bcn 9002
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.6 bash src/distributed.sh cl_mad 9012
 ```
 
-Terminal 4 - Proveedor de pagos (PC7):
+Terminal 4 - Payment provider (PC7):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.7 bash src/distributed.sh proveedor_pagos 9004
 ```
 
-Terminal 5 - Agente financiero (PC8):
+Terminal 5 - Finance agent (PC8):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.8 PROVEEDOR_HOSTADDR=10.0.0.7 bash src/distributed.sh financiero 9005
 ```
 
-Terminal 6 - Agente feedback (PC9):
+Terminal 6 - Feedback agent (PC9):
 
 ```bash
 PYTHONPATH=src python -m agents.agente_feedback \
@@ -220,17 +198,15 @@ PYTHONPATH=src python -m agents.agente_feedback \
   --assistant-url http://10.0.0.14:9010
 ```
 
-Este agente se lanza directamente con `python -m` porque `distributed.sh` no
-expone `--assistant-url`. Asi el feedback puede conocer la URL del asistente
-aunque el asistente arranque mas tarde.
+This agent is launched directly with `python -m` because `distributed.sh` does not expose `--assistant-url`. This way the feedback agent knows the assistant's URL even if the assistant starts later.
 
-Terminal 7 - Catalogo (PC11):
+Terminal 7 - Catalog (PC11):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.11 bash src/distributed.sh catalogo 9006
 ```
 
-Terminal 8 - Comerciante (PC10):
+Terminal 8 - Merchant (PC10):
 
 ```bash
 PYTHONPATH=src python -m agents.agente_comerciante \
@@ -241,57 +217,52 @@ PYTHONPATH=src python -m agents.agente_comerciante \
   --vendedor-externo-url http://10.0.0.12:9008
 ```
 
-Este agente se lanza directamente con `python -m` porque el vendedor externo
-arranca despues y asi el comerciante no cae al fallback `127.0.0.1:9008`.
+This agent is launched directly with `python -m` because the external seller starts later, so the merchant does not fall back to `127.0.0.1:9008`.
 
-Terminal 9 - Vendedor externo (PC12):
+Terminal 9 - External seller (PC12):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.12 bash src/distributed.sh vendedor_externo 9008
 ```
 
-Terminal 10 - Agente devolucion (PC13):
+Terminal 10 - Returns agent (PC13):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.13 bash src/distributed.sh devolucion 9009
 ```
 
-Terminal 11 - Asistente/UI (PC14):
+Terminal 11 - Assistant/UI (PC14):
 
 ```bash
 DIR_HOST=10.0.0.1 HOSTADDR=10.0.0.14 bash src/distributed.sh asistente 9010
 ```
 
-Despues se abre la interfaz en el navegador:
+Then open the interface in the browser:
 
 ```text
 http://10.0.0.14:9010/iface
 ```
 
-Comprobaciones utiles:
+Useful checks:
 
-- Directorio: `http://10.0.0.1:9000/status`
+- Directory: `http://10.0.0.1:9000/status`
 - Feedback: `http://10.0.0.9:9007/status`
-- Asistente/UI: `http://10.0.0.14:9010/iface`
-- Si algun log muestra `127.0.0.1`, ese agente no descubrio su dependencia:
-  reiniciarlo despues de arrancar la dependencia correspondiente.
-- Si aparece `No route to host`, no es un error del codigo: las maquinas no se
-  ven por red o hay firewall.
+- Assistant/UI: `http://10.0.0.14:9010/iface`
+- If a log shows `127.0.0.1`, that agent did not discover its dependency: restart it after starting the dependency.
+- If you see `No route to host`, it is not a code error: the machines cannot see each other on the network, or a firewall is blocking them.
 
-Demos por consola opcionales:
+Optional console demos:
 
-Si se ejecutan contra agentes distribuidos, sustituir `127.0.0.1` por la IP de
-la maquina donde corre cada agente.
+If you run them against distributed agents, replace `127.0.0.1` with the IP of the machine where each agent runs.
 
-Demo compra:
+Purchase demo:
 
 ```bash
 source .venv/bin/activate
 PYTHONPATH=src python -m assistant_demo --catalog-url http://127.0.0.1:9006/comm --shop-url http://127.0.0.1:9001/comm
 ```
 
-La demo tambien acepta parametros para cambiar la busqueda y los datos de
-entrega:
+The demo also accepts parameters to change the search and the delivery details:
 
 ```bash
 PYTHONPATH=src python -m assistant_demo \
@@ -304,35 +275,35 @@ PYTHONPATH=src python -m assistant_demo \
   --priority 1
 ```
 
-Demo feedback (valoracion; con `--simulate-notify` no hace falta compra previa):
+Feedback demo (rating; with `--simulate-notify` no previous purchase is needed):
 
 ```bash
 source .venv/bin/activate
 PYTHONPATH=src python -m feedback_demo --feedback-url http://127.0.0.1:9007/comm --simulate-notify
 ```
 
-Tras `assistant_demo`, valorar el pedido devuelto:
+After `assistant_demo`, rate the returned order:
 
 ```bash
 PYTHONPATH=src python -m feedback_demo --feedback-url http://127.0.0.1:9007/comm --pedido-id PED-XXXXXXXX --product-id P-IPHONE19
 ```
 
-Estado de opiniones pendientes: `http://127.0.0.1:9007/status`
+Pending reviews: `http://127.0.0.1:9007/status`
 
-Demo devolucion completa (compra un producto y solicita su devolucion):
+Full return demo (buys a product and requests its return):
 
 ```bash
 source .venv/bin/activate
 PYTHONPATH=src python -m devolucion_demo --catalog-url http://127.0.0.1:9006/comm --shop-url http://127.0.0.1:9001/comm --devolucion-url http://127.0.0.1:9009/comm
 ```
 
-Para devolver un pedido ya completado que siga en memoria en la tienda:
+To return an already completed order that is still in the shop's memory:
 
 ```bash
 PYTHONPATH=src python -m devolucion_demo --pedido-id PED-XXXXXXXX --product-id P-IPHONE19 --devolucion-url http://127.0.0.1:9009/comm
 ```
 
-## Ejecucion en Windows PowerShell
+## Running on Windows PowerShell
 
 ```powershell
 python -m venv .venv
@@ -342,8 +313,7 @@ cd src
 bash develop.sh
 ```
 
-Si no hay bash, levantar el stack agente a agente (mismos puertos que
-`develop.sh`):
+If bash is not available, start the stack agent by agent (same ports as `develop.sh`):
 
 ```powershell
 $env:PYTHONPATH="src"
@@ -362,70 +332,70 @@ python -m agents.agente_devolucion --port 9009 --dir http://127.0.0.1:9000 --ope
 python -m agents.asistente --port 9010 --dir http://127.0.0.1:9000 --open --hostaddr 127.0.0.1
 ```
 
-Interfaz web: `http://127.0.0.1:9010/iface`
+Web interface: `http://127.0.0.1:9010/iface`
 
-## Puertos usados
+## Ports
 
-| Puerto | Componente |
+| Port | Component |
 | --- | --- |
 | 9000 | `DirectoryService` |
-| 9001 | `AgenteComerciante` |
-| 9002 | `CentroLogisticoBCN` |
-| 9003 | `TransportistaExpress` |
-| 9004 | `ProveedorPagos` |
-| 9005 | `AgenteFinanciero` |
-| 9006 | `AgenteCatalogo` |
-| 9007 | `AgenteFeedback` |
-| 9008 | `VendedorExterno` |
-| 9009 | `AgenteDevolucion` |
-| 9010 | `AsistenteVirtual` (interfaz web) |
-| 9011 | `TransportistaEco` |
-| 9012 | `CentroLogisticoMAD` |
-| 9014 | `TransportistaExterno` (opcional) |
+| 9001 | `AgenteComerciante` (merchant) |
+| 9002 | `CentroLogisticoBCN` (logistics centre Barcelona) |
+| 9003 | `TransportistaExpress` (Express carrier) |
+| 9004 | `ProveedorPagos` (payment provider) |
+| 9005 | `AgenteFinanciero` (finance) |
+| 9006 | `AgenteCatalogo` (catalog) |
+| 9007 | `AgenteFeedback` (feedback) |
+| 9008 | `VendedorExterno` (external seller) |
+| 9009 | `AgenteDevolucion` (returns) |
+| 9010 | `AsistenteVirtual` (virtual assistant, web interface) |
+| 9011 | `TransportistaEco` (Eco carrier) |
+| 9012 | `CentroLogisticoMAD` (logistics centre Madrid) |
+| 9014 | `TransportistaExterno` (external carrier, optional) |
 
 ## Tests
 
-Tests unitarios en `src/tests/`:
+Unit tests are in `src/tests/`:
 
 ```bash
 source .venv/bin/activate
 PYTHONPATH=src python -m unittest discover -s src/tests -v
 ```
 
-## Documentacion
+## Documentation
 
-| Recurso | Contenido |
+| Resource | Content |
 | --- | --- |
-| `doc/Documentación práctica ECSDI.pdf` | Documentación de la práctica |
-| `src/JUEGOS-PRUEBA.md` | Juegos de prueba reproducibles |
-| `src/README.md` | Guia rapida del directorio `src/` |
+| `doc/Documentación práctica ECSDI.pdf` | Project report (in Spanish) |
+| `src/JUEGOS-PRUEBA.md` | Reproducible test scenarios |
+| `src/README.md` | Quick guide to the `src/` directory |
 
-## Ontologia
+## Ontology
 
-La ontologia principal del proyecto se encuentra en:
+The project's main ontology is in:
 
 - `ontology/comercio_electronico.ttl`
 
-La documentacion automatica generada con PyLODE esta disponible como anexo:
+The documentation generated automatically with PyLODE is available as an annex:
 
 - `doc/ontology/comercio_electronico.html`
 - `doc/ontology/comercio_electronico.docx`
 
-Para regenerar la documentacion HTML:
+To regenerate the HTML documentation:
 
 ```bash
 pylode ontology/comercio_electronico.ttl -o doc/ontology/comercio_electronico.html -c true -s -p ontpub
 ```
 
-Para generar la version Word a partir del HTML:
+To generate the Word version from the HTML:
 
 ```bash
 pandoc doc/ontology/comercio_electronico.html -f html -t docx -o doc/ontology/comercio_electronico.docx
 ```
 
-Esta documentacion automatica sirve como anexo de referencia.
+This automatic documentation is meant as a reference annex.
 
-## Autores
+## Authors
 
 - Eduard Corrons
 - Mohamed Dari
